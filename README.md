@@ -1,5 +1,7 @@
 # ¿Reviso este camión o no?
 
+[![CI](https://github.com/jramos-silva/fallas-aps-camiones/actions/workflows/ci.yml/badge.svg)](https://github.com/jramos-silva/fallas-aps-camiones/actions/workflows/ci.yml)
+
 Los camiones Scania tienen un sistema de aire comprimido (APS) que alimenta, entre otras cosas, los frenos y los cambios. Con las lecturas de sus sensores quise decidir cuándo conviene mandar un camión a revisarlo.
 
 Lo interesante es que equivocarse para un lado sale mucho más caro que para el otro: revisar un camión que no tenía nada cuesta 10, y dejar pasar una falla cuesta 500. Así que no me fijé en el porcentaje de aciertos, sino en el costo total.
