@@ -8,6 +8,10 @@ Lo interesante es que equivocarse para un lado sale mucho más caro que para el 
 
 En los 16.000 casos de prueba, el costo pasa de 156.250 (revisar todos, que sin modelo es lo mejor que se puede hacer) a 13.030. Se escapan 13 fallas de 375 y hay 653 revisiones de más. Ojo: son las unidades que define el dataset, no plata ahorrada en un taller real.
 
+![Costo según el umbral de revisión](resultados/costo_por_umbral.png)
+
+La curva sale de la validación cruzada sobre los 60.000 casos de entrenamiento, así que sus costos no son los de la tabla de más abajo, que es sobre la prueba.
+
 ## Los datos
 
 [APS Failure at Scania Trucks](https://archive.ics.uci.edu/dataset/421/aps+failure+at+scania+trucks), publicado por Scania en 2016 con licencia GPL v3. Son 60.000 casos para entrenar y 16.000 para probar, con 170 variables anonimizadas y muchos valores vacíos. Los casos negativos no son camiones sanos: son camiones con fallas en otra parte.
@@ -28,10 +32,6 @@ El modelo entrega una probabilidad de falla y hay que decidir desde qué valor s
 | Modelo, umbral 0,0048 | 653 | 13 | 13.030 |
 
 Lo que más me llamó la atención: con el mismo modelo, cambiar solo el umbral baja el costo a la cuarta parte.
-
-![Costo según el umbral de revisión](resultados/costo_por_umbral.png)
-
-La curva sale de la validación cruzada sobre los 60.000 casos de entrenamiento, así que sus costos no son los de la tabla, que es sobre la prueba.
 
 ## Qué falta
 
