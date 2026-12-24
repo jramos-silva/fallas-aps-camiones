@@ -27,6 +27,10 @@ El modelo entrega una probabilidad de falla y hay que decidir desde qué valor s
 
 Lo que más me llamó la atención: con el mismo modelo, cambiar solo el umbral baja el costo a la cuarta parte.
 
+![Costo según el umbral de revisión](resultados/costo_por_umbral.png)
+
+La curva sale de la validación cruzada sobre los 60.000 casos de entrenamiento, así que sus costos no son los de la tabla, que es sobre la prueba.
+
 ## Qué falta
 
 El ganador del desafío IDA 2016 llegó a 9.920 con estos datos (sale en la descripción que viene con ellos), así que hay margen. Quiero probar otros modelos, otras formas de tratar los vacíos y ver cuánto cambia la decisión si los costos fueran distintos.
