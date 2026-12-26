@@ -3,11 +3,11 @@ import os
 
 import matplotlib
 import numpy as np
-from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.model_selection import StratifiedKFold, cross_val_predict
 
 from fallas_aps.costo import costo_total, mejor_umbral
 from fallas_aps.datos import ENTRENAMIENTO, PRUEBA, descargar, leer
+from fallas_aps.modelo import crear_modelo
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -48,7 +48,7 @@ def main():
     X, y = leer(ENTRENAMIENTO)
     X_prueba, y_prueba = leer(PRUEBA)
 
-    modelo = HistGradientBoostingClassifier(random_state=SEMILLA)
+    modelo = crear_modelo(SEMILLA)
     # el umbral sale solo del entrenamiento; la prueba no se toca
     pliegues = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEMILLA)
     prob_validacion = cross_val_predict(modelo, X, y, cv=pliegues, method="predict_proba")[:, 1]

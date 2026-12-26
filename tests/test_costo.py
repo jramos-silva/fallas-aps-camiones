@@ -26,6 +26,11 @@ class MejorUmbral(unittest.TestCase):
     def test_sin_fallas_no_alerta(self):
         self.assertEqual(mejor_umbral([0, 0], [0.1, 0.2]), np.inf)
 
+    def test_falla_barata_sube_el_umbral(self):
+        reales, prob = [1, 0, 0, 1], [0.9, 0.5, 0.4, 0.3]
+        self.assertEqual(mejor_umbral(reales, prob, costo_falla=500), 0.3)
+        self.assertEqual(mejor_umbral(reales, prob, costo_falla=15), 0.9)
+
 
 if __name__ == "__main__":
     unittest.main()
