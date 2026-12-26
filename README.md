@@ -1,87 +1,87 @@
-# ¿Reviso este camión o no?
+# Should I inspect this truck?
 
 [![CI](https://github.com/jramos-silva/fallas-aps-camiones/actions/workflows/ci.yml/badge.svg)](https://github.com/jramos-silva/fallas-aps-camiones/actions/workflows/ci.yml)
 
-Los camiones Scania tienen un sistema de aire comprimido (APS) que alimenta, entre otras cosas, los frenos y los cambios. Con las lecturas de sus sensores quise decidir cuándo conviene mandar un camión a revisarlo.
+Scania trucks have an air pressure system (APS) that feeds, among other things, the brakes and gear changes. Using its sensor readings, I wanted to decide when a truck is worth sending to inspection.
 
-Lo interesante es que equivocarse para un lado sale mucho más caro que para el otro: revisar un camión que no tenía nada cuesta 10, y dejar pasar una falla cuesta 500. Así que no me fijé en el porcentaje de aciertos, sino en el costo total.
+The interesting part is that one mistake is far more expensive than the other: inspecting a truck with no APS problem costs 10, while missing a failure costs 500. So I did not look at accuracy, but at total cost.
 
-En los 16.000 casos de prueba, el costo pasa de 156.250 (revisar todos, que sin modelo es lo mejor que se puede hacer) a 9.670. Se escapan 12 fallas de 375 y hay 367 revisiones de más. Ojo: son las unidades que define el dataset, no plata ahorrada en un taller real.
+On the 16,000 test cases, cost drops from 156,250 (inspecting every truck, the best you can do without a model) to 9,670. The model misses 12 of 375 failures and asks for 367 unnecessary inspections. These are cost units defined by the dataset, not money saved in a real workshop.
 
-![Costo según el umbral de revisión](resultados/costo_por_umbral.png)
+![Cost by inspection threshold](resultados/costo_por_umbral.png)
 
-La curva sale de la validación cruzada sobre los 60.000 casos de entrenamiento, así que sus costos no son los de la tabla de más abajo, que es sobre la prueba.
+The curve comes from cross-validation on the 60,000 training cases, so its costs differ from the table below, which is measured on the test set.
 
-## Los datos
+## Data
 
-[APS Failure at Scania Trucks](https://archive.ics.uci.edu/dataset/421/aps+failure+at+scania+trucks), publicado por Scania en 2016 con licencia GPL v3. Son 60.000 casos para entrenar y 16.000 para probar, con 170 variables anonimizadas y muchos valores vacíos. Los casos negativos no son camiones sanos: son camiones con fallas en otra parte.
+[APS Failure at Scania Trucks](https://archive.ics.uci.edu/dataset/421/aps+failure+at+scania+trucks), published by Scania in 2016 under GPL v3. It has 60,000 training cases and 16,000 test cases, with 170 anonymized variables and many missing values. Negative cases are not healthy trucks: they are trucks with failures elsewhere.
 
-No subí los datos al repo, el script los descarga solo.
+The data is not in the repo; the script downloads it.
 
-## Cómo lo hice
+## Approach
 
-Usé `HistGradientBoostingClassifier` de scikit-learn, porque acepta valores vacíos y no tuve que rellenarlos, con un aprendizaje lento y regularizado. Más abajo está la comparación con otras opciones.
+I used scikit-learn's `HistGradientBoostingClassifier`, which handles missing values without imputation, with a slow learning rate and regularization. The comparison with other options is below.
 
-El modelo entrega una probabilidad de falla y hay que decidir desde qué valor se revisa. Probé los cortes posibles con validación cruzada (5 partes, solo con los datos de entrenamiento) y me quedé con el más barato: 0,0102. Los 16.000 de prueba no los toqué para decidir nada.
+The model returns a failure probability, and you have to decide from which value to inspect. I tried the possible cut-offs with 5-fold cross-validation on the training data only and kept the cheapest one: 0.0102. The test set was not used to choose it.
 
-| Estrategia | Falsas alarmas | Fallas que se escapan | Costo |
+| Strategy | False alarms | Missed failures | Cost |
 |---|---|---|---|
-| No revisar nunca | 0 | 375 | 187.500 |
-| Revisar todos | 15.625 | 0 | 156.250 |
-| Modelo, umbral 0,5 | 18 | 87 | 43.680 |
-| Modelo, umbral 0,0102 | 367 | 12 | 9.670 |
+| Never inspect | 0 | 375 | 187,500 |
+| Inspect every truck | 15,625 | 0 | 156,250 |
+| Model, threshold 0.5 | 18 | 87 | 43,680 |
+| Model, threshold 0.0102 | 367 | 12 | 9,670 |
 
-Lo que más me llamó la atención: con el mismo modelo, cambiar solo el umbral baja el costo a menos de la cuarta parte.
+With the same model, changing only the threshold cuts the cost to less than a quarter.
 
-## ¿Y si los costos fueran otros?
+## What if the costs were different?
 
-El 500 contra 10 lo define el dataset, así que probé otras proporciones. En cada una vuelvo a elegir el umbral con la validación cruzada y lo evalúo en la prueba.
+The 500 to 10 ratio comes from the dataset, so I tried others. For each one I chose the threshold again with cross-validation and evaluated it on the test set.
 
-| Dejar pasar una falla cuesta | Camiones a revisar | Fallas que se escapan | Costo | Mejor costo sin modelo | Costo si dejo el umbral de 50 |
+| A missed failure costs | Trucks to inspect | Missed failures | Cost | Best cost without a model | Cost keeping the 50x threshold |
 |---|---|---|---|---|---|
-| 5 revisiones | 409 | 47 | 3.160 | 18.750 | 4.270 |
-| 10 revisiones | 492 | 34 | 4.910 | 37.500 | 4.870 |
-| 25 revisiones | 683 | 15 | 6.980 | 93.750 | 6.670 |
-| 50 revisiones (dataset) | 730 | 12 | 9.670 | 156.250 | 9.670 |
-| 100 revisiones | 1.004 | 6 | 12.350 | 156.250 | 15.670 |
-| 200 revisiones | 1.004 | 6 | 18.350 | 156.250 | 27.670 |
+| 5 inspections | 409 | 47 | 3,160 | 18,750 | 4,270 |
+| 10 inspections | 492 | 34 | 4,910 | 37,500 | 4,870 |
+| 25 inspections | 683 | 15 | 6,980 | 93,750 | 6,670 |
+| 50 inspections (dataset) | 730 | 12 | 9,670 | 156,250 | 9,670 |
+| 100 inspections | 1,004 | 6 | 12,350 | 156,250 | 15,670 |
+| 200 inspections | 1,004 | 6 | 18,350 | 156,250 | 27,670 |
 
-El modelo sirve en todo el rango, pero la decisión cambia harto: de revisar 409 camiones a revisar 1.004. Entre 10 y 50 da casi lo mismo dejar el umbral de 50; en los extremos conviene conocer bien la proporción. En 10 y 25, el umbral de 50 salió incluso un poco mejor en la prueba que el elegido, porque el umbral óptimo en validación no es exactamente el óptimo en datos nuevos.
+The model pays off across the whole range, but the decision changes a lot: from 409 to 1,004 trucks to inspect. Between 10 and 50, keeping the 50x threshold gives almost the same result; at the extremes it matters to know the real ratio. At 10 and 25 the 50x threshold even did slightly better on the test set, because the best threshold in validation is not exactly the best one on new data.
 
-## Probé otros modelos
+## Other models
 
-También cambié la forma de tratar los vacíos. El ganador lo elijo por el costo en validación cruzada, no por el de la prueba.
+I also changed how missing values are handled. The winner is chosen by cross-validation cost, not by test cost.
 
-| Modelo | Costo en validación | Umbral | Falsas alarmas | Fallas no detectadas | Costo en prueba |
+| Model | Validation cost | Threshold | False alarms | Missed failures | Test cost |
 |---|---|---|---|---|---|
-| Boosting más lento y regularizado | 35.840 | 0.0102 | 367 | 12 | 9.670 |
-| Regresión logística | 41.150 | 0.0305 | 421 | 18 | 13.210 |
-| Random forest, vacíos como -1 | 41.210 | 0.0389 | 511 | 10 | 10.110 |
-| Random forest, mediana | 41.540 | 0.0386 | 516 | 8 | 9.160 |
-| Random forest, mediana y marca de vacío | 41.850 | 0.0355 | 542 | 9 | 9.920 |
-| Boosting, vacíos con la mediana | 42.260 | 0.0077 | 362 | 17 | 12.120 |
-| Boosting con valores por defecto | 42.700 | 0.0048 | 653 | 13 | 13.030 |
+| Slower, regularized boosting | 35,840 | 0.0102 | 367 | 12 | 9,670 |
+| Logistic regression | 41,150 | 0.0305 | 421 | 18 | 13,210 |
+| Random forest, missing as -1 | 41,210 | 0.0389 | 511 | 10 | 10,110 |
+| Random forest, median | 41,540 | 0.0386 | 516 | 8 | 9,160 |
+| Random forest, median and missing flag | 41,850 | 0.0355 | 542 | 9 | 9,920 |
+| Boosting, median | 42,260 | 0.0077 | 362 | 17 | 12,120 |
+| Boosting, default settings | 42,700 | 0.0048 | 653 | 13 | 13,030 |
 
-Gana el boosting más lento y regularizado, que quedó como el modelo del proyecto: en la prueba cuesta 9.670 contra 13.030 con los valores por defecto. Un random forest salió todavía más barato en la prueba (9.160), pero en validación era peor, y elegirlo por ese número sería usar la prueba para decidir. Es una sola partición y una sola semilla, así que las diferencias chicas no dicen mucho.
+The slower, regularized boosting wins and is the project's model. One random forest was cheaper on the test set (9,160), but worse in validation, and picking it for that number would mean using the test set to decide. This is a single split and a single seed, so small differences do not say much.
 
-## Qué falta
+## What is missing
 
-El ganador del desafío IDA 2016 llegó a 9.920 con estos datos (sale en la descripción que viene con ellos), y mi mejor modelo queda en 9.670. Falta repetir la comparación con varias semillas y ajustar los parámetros de forma ordenada.
+The IDA 2016 challenge winner reached 9,920 on this data (according to the description that comes with it), and my best model is at 9,670. I still need to repeat the comparison with several seeds and tune the parameters systematically.
 
-Como las variables son anónimas, puedo medir cuáles pesan más, pero no saber qué son.
+Since the variables are anonymous, I can measure which ones weigh more, but not know what they are.
 
-## Para correrlo
+## How to run it
 
-Con Python 3.12:
+With Python 3.12:
 
 ```bash
 pip install -r requirements.txt
-python ejecutar.py                          # descarga, entrena y guarda resultados/metricas.md
-python sensibilidad.py                      # otras proporciones de costo
-python comparar.py                          # otros modelos (tarda varios minutos)
-python -m unittest discover -s tests -t .   # pruebas
+python ejecutar.py                          # download, train, save resultados/metricas.md
+python sensibilidad.py                      # other cost ratios
+python comparar.py                          # other models (takes several minutes)
+python -m unittest discover -s tests -t .   # tests
 ```
 
-El costo y el umbral están en `fallas_aps/costo.py`, la carga de datos en `fallas_aps/datos.py`, el modelo en `fallas_aps/modelo.py` y la evaluación en `ejecutar.py`.
+The code is written in Spanish: cost and threshold are in `fallas_aps/costo.py`, data loading in `fallas_aps/datos.py`, the model in `fallas_aps/modelo.py` and the evaluation in `ejecutar.py`.
 
-El código es MIT ([LICENSE](LICENSE)); los datos mantienen su propia licencia.
+The code is MIT ([LICENSE](LICENSE)); the data keeps its own license.

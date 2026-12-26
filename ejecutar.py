@@ -25,18 +25,18 @@ def graficar(reales, probabilidades, umbral):
     costos = [costo_total(reales, probabilidades >= u) for u in umbrales]
     fig, eje = plt.subplots(figsize=(8, 4.5))
     eje.plot(umbrales, costos, color="#1f4e79", linewidth=2)
-    marcas = ((umbral, f"umbral elegido ({umbral:.4f})", "#2e7d32", "left"), (0.5, "umbral 0,5", "#c62828", "right"))
+    marcas = ((umbral, f"chosen threshold ({umbral:.4f})", "#2e7d32", "left"), (0.5, "threshold 0.5", "#c62828", "right"))
     for valor, nombre, color, lado in marcas:
         costo = costo_total(reales, probabilidades >= valor)
         eje.scatter([valor], [costo], color=color, zorder=3)
-        eje.annotate(f"{nombre}\ncosto {miles(costo)}", (valor, costo), textcoords="offset points",
+        eje.annotate(f"{nombre}\ncost {costo:,.0f}", (valor, costo), textcoords="offset points",
                      xytext=(0, 24), ha=lado, color=color)
     eje.set_xscale("log")
     eje.set_ylim(0, max(costos) * 1.15)
-    eje.set_xlabel("Probabilidad de falla desde la que se revisa el camión (escala logarítmica)")
-    eje.set_ylabel("Costo en validación cruzada")
-    eje.set_title("El mismo modelo cuesta muy distinto según dónde se corta")
-    eje.yaxis.set_major_formatter(lambda v, _: miles(v))
+    eje.set_xlabel("Failure probability from which the truck is inspected (log scale)")
+    eje.set_ylabel("Cross-validation cost")
+    eje.set_title("Same model, very different cost depending on the threshold")
+    eje.yaxis.set_major_formatter(lambda v, _: f"{v:,.0f}")
     eje.spines[["top", "right"]].set_visible(False)
     fig.tight_layout()
     fig.savefig(os.path.join(SALIDA, "costo_por_umbral.png"), dpi=150)
